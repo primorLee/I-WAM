@@ -20,8 +20,8 @@
 <p align="center">
   <a href="https://primorlee.github.io/I-WAM/"><b>Project Page</b></a> ·
   <b>arXiv</b> (coming soon) ·
-  <b>Weights</b> (coming soon) ·
-  <b>Data</b> (coming soon)
+  <a href="https://huggingface.co/wenqqqq/I-WAM"><b>Weights</b></a> ·
+  <a href="https://huggingface.co/datasets/wenqqqq/I-WAM"><b>Data</b></a>
 </p>
 
 <p align="center">
