@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I-WAM: Data-Efficient In-Context Learning from Human Videos with Supervised Interaction Tokens</title>
+<meta name="description" content="I-WAM extracts supervised interaction tokens (region, state, relation) from a single human video to condition a frozen world action model, enabling robot in-context imitation with fixed parameters.">
+<meta property="og:title" content="I-WAM: Data-Efficient In-Context Learning from Human Videos with Supervised Interaction Tokens">
+<meta property="og:description" content="One human video, fixed parameters: supervised interaction tokens condition a world action model for robot in-context imitation.">
+<meta property="og:image" content="static/images/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1A73E8; --orange: #F28C28; --navy: #1B2E52;
+    --ink: #1f2933; --muted: #5f6b7a; --line: #e3e9f2; --card: #F6F9FE;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: 'Nunito', system-ui, sans-serif; color: var(--ink); background: #fff; line-height: 1.65; font-size: 17px; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 820px; margin: 0 auto; }
+
+  /* ---- header ---- */
+  header { background: linear-gradient(180deg, var(--card) 0%, #fff 100%); border-bottom: 1px solid var(--line); padding: 56px 0 40px; text-align: center; }
+  .logo { height: 78px; margin-bottom: 18px; }
+  h1 { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--navy); font-size: 2.05rem; line-height: 1.3; margin: 0 auto 22px; max-width: 900px; letter-spacing: -0.01em; }
+  h1 .i { color: var(--orange); } h1 .wam { color: var(--blue); }
+  .authors { font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 1.05rem; color: var(--ink); margin: 0 auto 8px; max-width: 860px; }
+  .authors span { display: inline-block; margin: 0 9px; white-space: nowrap; }
+  .affils { color: var(--muted); font-size: 0.93rem; max-width: 900px; margin: 0 auto 6px; }
+  .affils span { display: inline-block; margin: 0 8px; white-space: nowrap; }
+  .notes { color: var(--muted); font-size: 0.88rem; margin-bottom: 26px; }
+  .notes span { margin: 0 10px; }
+  sup { font-size: 0.68em; }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 0.92rem; padding: 9px 18px; border-radius: 999px; background: var(--navy); color: #fff; transition: background .15s; }
+  .btn:hover { background: var(--blue); text-decoration: none; }
+  .btn svg { width: 17px; height: 17px; fill: currentColor; }
+  .btn.soon { background: #c9d3e1; color: #fff; cursor: default; }
+  .btn.soon small { font-weight: 500; opacity: .9; }
+
+  /* ---- sections ---- */
+  section { padding: 46px 0 8px; }
+  h2 { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--navy); font-size: 1.55rem; margin: 0 0 18px; text-align: center; }
+  h3 { font-family: 'Montserrat', sans-serif; font-weight: 600; color: var(--navy); font-size: 1.12rem; margin: 30px 0 10px; }
+  p { margin: 0 0 14px; }
+  .abstract { text-align: justify; hyphens: auto; }
+  figure { margin: 0 0 10px; }
+  figure img, figure video { width: 100%; display: block; border-radius: 10px; }
+  figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 10px; line-height: 1.55; }
+  figcaption b { color: var(--ink); }
+  .teaser { padding-top: 34px; }
+  video { background: #000; }
+
+  /* ---- highlights ---- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 6px 0 8px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 14px; text-align: center; }
+  .stat .num { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.8rem; color: var(--blue); line-height: 1.2; }
+  .stat:nth-child(2) .num { color: var(--orange); }
+  .stat .lab { font-size: 0.86rem; color: var(--muted); line-height: 1.4; margin-top: 4px; }
+
+  .tokens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 4px 0 22px; }
+  .token { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
+  .token b { font-family: 'Montserrat', sans-serif; display: block; margin-bottom: 4px; }
+  .token.region b { color: #2a4d7f; } .token.state b { color: #d9762b; } .token.relation b { color: #3f8f74; }
+  .token span { font-size: 0.93rem; color: var(--muted); }
+
+  /* ---- tables ---- */
+  .table-wrap { overflow-x: auto; margin: 4px 0 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; text-align: center; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-family: 'Montserrat', sans-serif; font-weight: 600; color: var(--navy); border-bottom: 2px solid var(--navy); font-size: 0.86rem; }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tr.ours { background: #eef4fe; font-weight: 700; }
+  tr.ours td:first-child { color: var(--blue); }
+  td.avg, th.avg { border-left: 1px solid var(--line); }
+  tr.sep td { border-top: 1.5px solid #b8c4d6; }
+
+  /* ---- bibtex ---- */
+  .bib { position: relative; }
+  pre { background: #f4f6fa; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-size: 0.84rem; line-height: 1.55; overflow-x: auto; margin: 0; }
+  .copy { position: absolute; top: 10px; right: 10px; font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  .copy:hover { border-color: var(--blue); color: var(--blue); }
+
+  footer { margin-top: 54px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    h1 { font-size: 1.45rem; }
+    .logo { height: 56px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .tokens { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <img class="logo" src="static/images/logo.png" alt="I-WAM logo">
+    <h1><span class="i">I-</span><span class="wam">WAM</span>: Data-Efficient In-Context Learning from Human Videos with Supervised Interaction Tokens</h1>
+    <div class="authors">
+      <span>Wenzhen Li<sup>1,*</sup></span><span>Haojian Huang<sup>2,*</sup></span><span>Chenxu Zhang<sup>3</sup></span><span>Xiaofang Wu<sup>4</sup></span>
+      <span>Pingrui Zhang<sup>5</sup></span><span>Yanrui Liu<sup>6</sup></span><span>Li Zhang<sup>7,†</sup></span><span>Dongfu Yin<sup>8,†</sup></span>
+    </div>
+    <div class="affils">
+      <span><sup>1</sup>University of Macau</span><span><sup>2</sup>The University of Hong Kong</span><span><sup>3</sup>Imperial College London</span><span><sup>4</sup>Hunan University</span>
+      <span><sup>5</sup>Fudan University</span><span><sup>6</sup>Southern University of Science and Technology</span><span><sup>7</sup>The Hong Kong Polytechnic University</span>
+      <span><sup>8</sup>Guangdong Laboratory of Artificial Intelligence and Digital Economy (SZ)</span>
+    </div>
+    <div class="notes"><span><sup>*</sup>Equal contribution</span><span><sup>†</sup>Corresponding author</span><span>Project lead: Haojian Huang</span></div>
+    <div class="buttons">
+      <span class="btn soon" title="The arXiv link will be added once the paper is announced"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8z"/></svg>arXiv <small>(soon)</small></span>
+      <a class="btn" href="https://github.com/primorLee/I-WAM"><svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+      <!--WEIGHTS--><span class="btn soon"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.7 3.7L12 11.7 5.3 8zM5 9.7l6 3.3v6.7l-6-3.3zm8 10V13l6-3.3v6.7z"/></svg>Weights <small>(soon)</small></span>
+      <!--DATA--><span class="btn soon"><svg viewBox="0 0 24 24"><path d="M12 2C7 2 3 3.8 3 6v12c0 2.2 4 4 9 4s9-1.8 9-4V6c0-2.2-4-4-9-4zm0 2c4.4 0 7 1.4 7 2s-2.6 2-7 2-7-1.4-7-2 2.6-2 7-2zm7 14c0 .6-2.6 2-7 2s-7-1.4-7-2v-2.4c1.6.9 4.2 1.4 7 1.4s5.4-.5 7-1.4zm0-5c0 .6-2.6 2-7 2s-7-1.4-7-2v-2.4c1.6.9 4.2 1.4 7 1.4s5.4-.5 7-1.4z"/></svg>Data <small>(soon)</small></span>
+      <a class="btn" href="#video"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Video</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="teaser">
+    <figure>
+      <img src="static/images/teaser.jpg" alt="Overview of I-WAM">
+      <figcaption><b>Overview of I-WAM.</b> Given a single human RGB demonstration video, I-WAM extracts explicitly supervised interaction tokens (region, state, and relation) to condition a frozen video world action model, enabling closed-loop robot execution in novel scenes with fixed parameters. <b>Bottom:</b> benchmark success across paired training data scales (left), alongside cross-task generalization on unseen RoboTwin&nbsp;2.0 tasks and physical execution across 10 real-robot tasks (right).</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="stats">
+      <div class="stat"><div class="num">51.7%</div><div class="lab">success on 7 unseen RoboTwin&nbsp;2.0 tasks</div></div>
+      <div class="stat"><div class="num">57.4%</div><div class="lab">average success on 10 unseen real-robot tasks</div></div>
+      <div class="stat"><div class="num">~4.4K</div><div class="lab">paired human&ndash;robot videos for main training</div></div>
+      <div class="stat"><div class="num">1</div><div class="lab">human RGB video at deployment, no test-time updates</div></div>
+    </div>
+  </section>
+
+  <section class="narrow">
+    <h2>Abstract</h2>
+    <div class="abstract">
+      <p>Robot in-context imitation aims to execute the manipulation task shown in a single human video within the robot's own scene, without updating parameters at test time. Existing methods condition a world action model directly on raw human videos, learning demonstrated interactions only indirectly via future-frame and action prediction losses, and thus depend on massive robot pretraining and paired human-robot datasets. We present I-WAM, which teaches the world model these interactions directly. From a human demonstration, I-WAM extracts structured tokens representing the <em>interaction region</em> (locations and appearances of hands and objects), <em>interaction state</em> (binary hand opening), and <em>interaction relation</em> (relative positions among hands and objects and their temporal changes). Each token group receives dedicated supervision from labels derived automatically via paired recordings with zero manual annotation. Conditioned on global interaction tokens and progress-aligned demonstration frames, the world model predicts future robot dynamics and decodes actions. We further introduce progressive training&mdash;gradually switching prompts from robot to human, masking the demonstrator's hand, up-weighting contact regions, and swapping demonstrations across target locations&mdash;requiring only one human RGB video at deployment. I-WAM's main training uses only ~4.4K paired human-robot videos, with no additional robot trajectories. After shared platform-specific post-training, I-WAM reaches 51.7% success on unseen RoboTwin&nbsp;2.0 tasks using recorded human videos; removing interaction supervision drops success by 18.4 points, with larger gains as data shrinks. On a physical robot, I-WAM achieves 57.4% average success across 10 diverse unseen manipulation tasks.</p>
+    </div>
+  </section>
+
+  <section id="video">
+    <h2>Video</h2>
+    <figure>
+      <video controls preload="metadata" playsinline poster="static/images/teaser.jpg">
+        <source src="static/videos/iwam_video.mp4" type="video/mp4">
+      </video>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Method</h2>
+    <div class="narrow">
+      <p>I-WAM supervises the cues a robot must read from a human demonstration. An extractor maps the demonstration to three groups of interaction tokens, each trained against labels derived automatically from paired human&ndash;robot recordings:</p>
+    </div>
+    <div class="tokens">
+      <div class="token region"><b>Region</b><span>where the hands and objects are, and what they look like</span></div>
+      <div class="token state"><b>State</b><span>whether the hand is open or closed</span></div>
+      <div class="token relation"><b>Relation</b><span>how hands and objects are placed relative to each other, and how that changes over time</span></div>
+    </div>
+    <h3>Inference</h3>
+    <figure>
+      <img src="static/images/inference.jpg" alt="Inference with I-WAM">
+      <figcaption><b>Inference with I-WAM.</b> Extractor <i>Q</i> maps the full human video to global tokens <i>Z</i>. Progress selects local frames (shown before hand masking). Both conditions enter the control branch <i>C</i>; intermediate features feed the action head without generating future RGB frames (faded).</figcaption>
+    </figure>
+    <h3>Training</h3>
+    <figure>
+      <img src="static/images/training.jpg" alt="Training I-WAM">
+      <figcaption><b>Training I-WAM.</b> <b>(a) Interaction representation:</b> prediction heads learn from automated targets; alignment pairs human and robot relation tokens. <b>(b) Progressive training:</b> four mechanisms encourage reliance on the demonstration. Full hand masking retains the held objects and scene.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <h3>RoboTwin&nbsp;2.0: seven unseen tasks</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Scale</th><th>Stamp</th><th>Microwave</th><th>Stapler</th><th>Bread</th><th>Cup</th><th>Stack-3</th><th class="avg">Avg.</th></tr></thead>
+        <tbody>
+          <tr><td>&pi;<sub>0.5</sub></td><td>9.0</td><td>7.2</td><td>26.4</td><td>10.2</td><td>15.6</td><td>30.4</td><td>0.0</td><td class="avg">14.1</td></tr>
+          <tr><td>LingBot-VA</td><td>12.8</td><td>10.6</td><td>24.8</td><td>13.2</td><td>23.8</td><td>36.2</td><td>0.0</td><td class="avg">17.3</td></tr>
+          <tr><td>Vid2Robot</td><td>27.2</td><td>19.6</td><td>40.4</td><td>21.8</td><td>33.2</td><td>54.8</td><td>0.0</td><td class="avg">28.1</td></tr>
+          <tr><td>Zero-WAM</td><td>16.8</td><td>36.2</td><td>53.4</td><td>64.2</td><td>26.4</td><td>77.2</td><td>3.0</td><td class="avg">39.6</td></tr>
+          <tr><td>HOST</td><td>21.4</td><td>41.8</td><td>52.2</td><td>63.4</td><td>37.6</td><td>83.6</td><td>1.6</td><td class="avg">43.1</td></tr>
+          <tr class="sep"><td>I-WAM w/o supervision</td><td>24.6</td><td>22.4</td><td>46.6</td><td>42.8</td><td>25.8</td><td>66.2</td><td>4.6</td><td class="avg">33.3</td></tr>
+          <tr class="ours"><td>I-WAM</td><td>30.4</td><td>52.8</td><td>61.8</td><td>71.2</td><td>43.8</td><td>87.8</td><td>14.0</td><td class="avg">51.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="color:var(--muted);font-size:.9rem">Success rate (%), mean over 5 evaluation seeds with 100 rollouts per seed and task. Tasks: place object on scale, stamp seal, open microwave, move stapler to pad, place bread in basket, place empty cup, and stack three blocks.</p>
+
+    <h3>Real robot: ten unseen tasks</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Task</th><th>&pi;<sub>0.5</sub></th><th>LingBot-VA</th><th>Vid2Robot</th><th>Zero-WAM</th><th>HOST</th><th>w/o sup.</th><th>I-WAM</th></tr></thead>
+        <tbody>
+          <tr><td>grasp cup</td><td>40</td><td>45</td><td>50</td><td>65</td><td>71</td><td>56</td><td><b>82</b></td></tr>
+          <tr><td>place cube</td><td>30</td><td>26</td><td>36</td><td>46</td><td>59</td><td>44</td><td><b>71</b></td></tr>
+          <tr><td>push box</td><td>21</td><td>30</td><td>30</td><td>47</td><td>55</td><td>49</td><td><b>66</b></td></tr>
+          <tr><td>pull plate</td><td>25</td><td>24</td><td>34</td><td>41</td><td>50</td><td>45</td><td><b>67</b></td></tr>
+          <tr><td>place cube, then pull plate</td><td>10</td><td>10</td><td>15</td><td>26</td><td>36</td><td>24</td><td><b>51</b></td></tr>
+          <tr><td>pull plate, then grasp cube</td><td>0</td><td>6</td><td>11</td><td>15</td><td>26</td><td>16</td><td><b>46</b></td></tr>
+          <tr><td>stack cups</td><td>12</td><td>14</td><td>20</td><td>31</td><td>30</td><td>26</td><td><b>50</b></td></tr>
+          <tr><td>stand bottle</td><td>14</td><td>16</td><td>22</td><td>30</td><td>35</td><td>28</td><td><b>46</b></td></tr>
+          <tr><td>turn pen</td><td>22</td><td>24</td><td>30</td><td>40</td><td>42</td><td>36</td><td><b>55</b></td></tr>
+          <tr><td>fold towel</td><td>11</td><td>12</td><td>17</td><td>22</td><td>30</td><td>24</td><td><b>40</b></td></tr>
+          <tr class="ours"><td>Average</td><td>18.5</td><td>20.7</td><td>26.5</td><td>36.3</td><td>43.4</td><td>34.8</td><td>57.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="color:var(--muted);font-size:.9rem">Success rate (%) on one Tianji arm, 20 trials &times; 5 seeds per cell, with 5 human demonstrations per task and method. &ldquo;w/o sup.&rdquo; is I-WAM without interaction supervision.</p>
+
+    <h3>Data efficiency</h3>
+    <figure class="narrow" style="max-width:620px">
+      <img src="static/images/scaling.png" alt="Benchmark average success versus paired main-training data scale" style="border-radius:0">
+      <figcaption><b>Benchmark average success vs. paired main-training data scale.</b> The performance margin of I-WAM grows consistently as paired training videos shrink.</figcaption>
+    </figure>
+  </section>
+
+  <section class="narrow" id="bibtex">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('bibtext').innerText).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1500)})">Copy</button>
+<pre id="bibtext">@article{li2026iwam,
+  title   = {I-WAM: Data-Efficient In-Context Learning from Human Videos
+             with Supervised Interaction Tokens},
+  author  = {Li, Wenzhen and Huang, Haojian and Zhang, Chenxu and Wu, Xiaofang
+             and Zhang, Pingrui and Liu, Yanrui and Zhang, Li and Yin, Dongfu},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 the I-WAM authors.</div>
+</footer>
+
+</body>
+</html>
