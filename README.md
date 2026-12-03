@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <sup>1</sup>University of Macau · <sup>2</sup>The University of Hong Kong · <sup>3</sup>The Hong Kong University of Science and Technology (Guangzhou) ·
+  <sup>1</sup>University of Macau · <sup>2</sup>The University of Hong Kong · <sup>3</sup>The Hong Kong University of Science and Technology (GZ) ·
   <sup>4</sup>Imperial College London · <sup>5</sup>Hunan University · <sup>6</sup>Fudan University · <sup>7</sup>Southern University of Science and Technology ·
   <sup>8</sup>The Hong Kong Polytechnic University · <sup>9</sup>Guangdong Laboratory of Artificial Intelligence and Digital Economy (SZ)
   <br>
