@@ -39,12 +39,13 @@ real-robot tasks.
 - [x] Project page
 - [ ] arXiv paper
 - [x] Model and training code, stages A to D (partial release, this repository)
+- [x] Offline progress aligner: code and trained weights ([`aligner/`](aligner/))
 - [ ] Evaluation code, data preparation and simulated-pair generation
-- [ ] Model weights
+- [ ] I-WAM model weights
 - [ ] Data
 
-This is a partial code release: it contains the model and the four training stages. What is not here yet is
-listed under [Not included yet](#not-included-yet).
+This is a partial code release: it contains the model, the four training stages and the offline progress aligner,
+all in this repository. What is not here yet is listed under [Not included yet](#not-included-yet).
 
 ## Method in one paragraph
 
@@ -52,7 +53,7 @@ I-WAM lets a robot follow a single human demonstration video in its own scene, w
 
 ## How the files map to the method
 
-All modules live flat in `scripts/` (they import each other by name) plus the action head in `experiments/frozen_wm_action/`.
+All modules live flat in `scripts/` (they import each other by name), plus the action head in `experiments/frozen_wm_action/` and the offline progress aligner in `aligner/`.
 
 | Component | Files |
 |---|---|
@@ -67,8 +68,9 @@ All modules live flat in `scripts/` (they import each other by name) plus the ac
 | Action head | `experiments/frozen_wm_action/action_head.py`, `native_targets.py`, `training_data.py` |
 | Data readers and checks | `qc_token_lora_data.py`, `qc_token_rh20t_data.py`, `h2r_sim_mixed_data.py`, `qc_input_pipeline.py`, `qc_ready_training_pool.py`, `round_training_readiness.py`, `round20261105_holdouts.py`, `rh20t_cfg5_safe_npy.py`, `icl_joint_validation.py` |
 | Training utilities | `qc_async_checkpoint.py`, `qc_fast_checkpoint.py`, `qc_resume_ledger.py`, `qc_rank_workload.py`, `copied_c_checkpoint_codec.py`, `icl_token_checkpoint.py` |
+| Offline progress aligner (frozen teacher for human-robot frame correspondences) | [`aligner/`](aligner/): package, trained weights (`aligner/weights/`), training code, tests, and `aligner/tools/make_iwam_teacher.py`, which builds the `teacher.json` that Stage A reads |
 
-The offline progress aligner that provides frame correspondences between paired human and robot videos is released separately at <https://github.com/primorLee/offline-progress-aligner>. The RH20T region/alignment modules kept here (`relation_progress_alignment_pilot.py`, `rh20t_alignment_adaptation.py`, `train_relation_alignment_h2r_full.py`, `rh20t_cache_fast.py`, `round_actor_propagation.py`) are only imported by the frozen-teacher input cache of Stage A (`qc_full_data_cache.py`); use the separate repository to train or run the aligner itself. Training the aligner additionally needs the HOST SmoothDTW file (config key `host_smooth_dtw`), which that repository vendors.
+The offline progress aligner that provides frame correspondences between paired human and robot videos is in [`aligner/`](aligner/) (see its [README](aligner/README.md#use-with-i-wam)). The RH20T region/alignment modules in `scripts/` (`relation_progress_alignment_pilot.py`, `rh20t_alignment_adaptation.py`, `train_relation_alignment_h2r_full.py`, `rh20t_cache_fast.py`, `round_actor_propagation.py`) are only imported by the frozen-teacher input cache of Stage A (`qc_full_data_cache.py`); use `aligner/` to train or run the aligner itself. Training the aligner needs the HOST SmoothDTW file (config key `host_smooth_dtw`), which is included at `aligner/offline_progress_aligner/vendor/host_smooth_dtw.py`.
 
 ## Training stages
 
@@ -141,7 +143,7 @@ The trainers read a runtime root with this layout (paths are set in the configs)
 - `data/progress_q_h2r/manifest.json`: paired human/robot episodes (episode id, split, task, RGB paths and SHA-256, durations).
 - `data/progress_relation512_regions/`, `cache/progress_relation512_h2r/`: automatic region tracks and cached RelateAnything relation features.
 - `cache/qc_token_robot_latents_v1/`, `cache/qc_token_text.pt`: cached robot VAE latents and the text embedding of the fixed prompt (created by Stage A if missing).
-- `data/qc_full_data_20260930/rh20t_manifest.json`, `output/frozen_alignment/teacher.json`: RH20T pairs and the frozen aligner teacher (see the offline aligner repository).
+- `data/qc_full_data_20260930/rh20t_manifest.json`, `output/frozen_alignment/teacher.json`: RH20T pairs and the frozen aligner teacher (`teacher.json` is built by `aligner/tools/make_iwam_teacher.py`).
 - `data/round20261105/stage_C_sim_manifest.json` (+ validation manifest): simulated paired episodes for Stage C.
 - `data/demo_swap_census.json`: target labels used for demonstration swapping.
 - `receipts/streaming_preprocess/`: per-episode preprocessing receipts checked by the readiness gates.
@@ -190,7 +192,13 @@ These will be released later.
 
 ## License
 
-The code in this repository is released under the [Apache License 2.0](LICENSE).
-`scripts/host_demo_window.py` adapts code from HOST, which is under the MIT License
-([licenses/HOST-MIT.txt](licenses/HOST-MIT.txt)). Third-party models, code and data used at runtime keep their own
-licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The code in this repository is released under the [Apache License 2.0](LICENSE), with these exceptions:
+
+- `aligner/` keeps the MIT License it was first released under ([aligner/LICENSE](aligner/LICENSE)).
+- The aligner weights in `aligner/weights/` are under CC BY-NC 4.0 ([aligner/weights/LICENSE.md](aligner/weights/LICENSE.md)),
+  because they were trained on RH20T data whose publisher does not allow commercial use of models trained on it.
+- `scripts/host_demo_window.py` adapts code from HOST, and `aligner/offline_progress_aligner/vendor/host_smooth_dtw.py`
+  is HOST's SmoothDTW file; both are under the MIT License ([licenses/HOST-MIT.txt](licenses/HOST-MIT.txt)).
+
+Third-party models, code and data used at runtime keep their own licenses; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
