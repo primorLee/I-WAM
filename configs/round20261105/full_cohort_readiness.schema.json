@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CPU verification receipt for the complete November training cohort",
+  "type": "object",
+  "required": ["schema", "stage", "passed", "GPU_used", "optimizer_updates"],
+  "properties": {
+    "schema": {"const": "round20261105_full_cohort_v1"},
+    "stage": {"enum": ["A", "B", "C"]},
+    "passed": {"type": "boolean"},
+    "GPU_used": {"const": false},
+    "optimizer_updates": {"const": 0},
+    "expected_train_ids": {"type": "object"},
+    "validation_ids": {"type": "object"},
+    "pending": {"type": "array"},
+    "pool": {
+      "type": "object",
+      "required": ["path", "sha256", "source_manifests", "counts", "total"]
+    }
+  },
+  "allOf": [{
+    "if": {"properties": {"passed": {"const": true}}},
+    "then": {
+      "required": ["expected_train_ids", "validation_ids", "pool", "validation_manifest_sha256", "pending"],
+      "properties": {"pending": {"maxItems": 0}}
+    }
+  }]
+}

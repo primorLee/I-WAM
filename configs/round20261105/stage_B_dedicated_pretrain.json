@@ -1,0 +1,125 @@
+{
+  "supervision_protocol": "dedicated_q_geometry_v5",
+  "output": "runs/round20261105/00/stage_B",
+  "q_dimensions": {
+    "channels": 48,
+    "dim": 256,
+    "entities": 6,
+    "entity_tokens": 4,
+    "pair_tokens": 2,
+    "heads": 8,
+    "layers": 4,
+    "grid": [
+      8,
+      12
+    ],
+    "pair_indices": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ]
+    ]
+  },
+  "loss_weights": {
+    "object_region": 1.0,
+    "local_feature": 1.0,
+    "gripper_state": 1.0,
+    "relative_position": 1.0,
+    "relative_change": 1.0,
+    "demo_progress": 0.25
+  },
+  "learning_rate": 0.0001,
+  "max_steps": 1000,
+  "warmup_steps": 50,
+  "grad_clip": 1.0,
+  "weight_decay": 0.01,
+  "save_every": 100,
+  "validation_every": 50,
+  "seed": 61110201,
+  "purpose": "Round stage B: fresh shared 55-token Q and six supervised readouts on all retained paired H2R human/robot observations; frozen Wan VAE and RelateAnything512 caches; no simulation or world-model forward.",
+  "slot_policy": "actor_zero_independent_objects_v1",
+  "loss_contract": "dedicated_observed_geometry_paired_gripper_v1",
+  "episodes_per_step": 4,
+  "require_full_train_pass": true,
+  "gripper_convention": {
+    "0": "closed",
+    "1": "open"
+  },
+  "gripper_scope": "robot_actual_and_verified_human_paired_target",
+  "training_world_size": 2,
+  "correspondence_contract": "learned_object_attention_no_fixed_pairs_v1",
+  "fixed_object_pair_labels": false,
+  "token_contract": "object_location1_appearance3_actor_state1_pair_position1_change1_v1",
+  "pair_policy": "all_15_unordered_pairs_directed_low_slot_to_high_slot",
+  "optimizer_betas": [
+    0.9,
+    0.999
+  ],
+  "optimizer_eps": 1e-08,
+  "human_time_supervision": "one_visible_source_sample_per_human_vae_time_v1",
+  "training_protocol": "iwam_token_pretrain_round20261105_v1",
+  "stage_A_checkpoint": "runs/round20261105/00/stage_A/qc_step009274.pt",
+  "stage_A_step": 9274,
+  "sampling_domains": [
+    "H2R"
+  ],
+  "effective_batch": 4,
+  "lr_schedule": "warmup_constant",
+  "round20261105_full_cohort": true
+}

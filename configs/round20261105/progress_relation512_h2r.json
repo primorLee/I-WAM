@@ -1,0 +1,38 @@
+{
+  "schema": "progress_relation512_v1",
+  "training_enabled": false,
+  "manifest": "data/progress_q_h2r/manifest.json",
+  "cache": "cache/progress_relation512_h2r",
+  "annotation_root": "data/progress_relation512_regions",
+  "relation_checkpoint": "models/q_backbone_source/model.pth",
+  "relation_sha256": "5d281bf0d89f2bbfd72ff5a14f9a40ce12534e790b0402e2ca970539c7bcc294",
+  "upstream_source": "tools/progress_relation512/vendor/RelateAnything",
+  "upstream_source_sha256": "a00e3debab8dfd1d15f29f7e11ffb8b46bc3365b546301702c4a122be64d9314",
+  "image_size": 448,
+  "sample_fps_approx": 5,
+  "feature_kind": "RelateAnything.pair_features before vocabulary classification",
+  "feature_width": 512,
+  "cache_devices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "cache_work_weights": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "missing_annotations": "report_and_retain_for_repair_never_invent_pairs",
+  "relation_encoder_frozen": true,
+  "robot_future_as_input": false
+}

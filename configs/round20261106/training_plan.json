@@ -1,0 +1,74 @@
+{
+  "schema": "iwam_training_plan_v1",
+  "active_experiments": [
+    "00",
+    "C1"
+  ],
+  "seed": 61110201,
+  "stages": [
+    {
+      "id": "00/A",
+      "updates": 9274,
+      "world_size": 8,
+      "config": "configs/round20261105/stage_A_qc_token_lora.json"
+    },
+    {
+      "id": "00/B",
+      "updates": 1000,
+      "world_size": 2,
+      "depends_on": [
+        "00/A"
+      ],
+      "config": "configs/round20261105/stage_B_dedicated_pretrain.json"
+    },
+    {
+      "id": "00/C",
+      "updates": 10000,
+      "world_size": 8,
+      "depends_on": [
+        "00/A",
+        "00/B"
+      ],
+      "config": "configs/round20261106/stage_C_00.json"
+    },
+    {
+      "id": "C1/C",
+      "updates": 10000,
+      "world_size": 8,
+      "depends_on": [
+        "00/A"
+      ],
+      "config": "configs/round20261106/stage_C_C1.json"
+    },
+    {
+      "id": "00/features",
+      "depends_on": [
+        "00/C"
+      ]
+    },
+    {
+      "id": "C1/features",
+      "depends_on": [
+        "C1/C"
+      ]
+    },
+    {
+      "id": "00/D",
+      "updates": 10000,
+      "world_size": 1,
+      "depends_on": [
+        "00/features"
+      ],
+      "variant": "H0"
+    },
+    {
+      "id": "C1/D",
+      "updates": 10000,
+      "world_size": 1,
+      "depends_on": [
+        "C1/features"
+      ],
+      "variant": "H0"
+    }
+  ]
+}
