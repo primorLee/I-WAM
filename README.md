@@ -5,14 +5,14 @@
 <h2 align="center">I-WAM: Data-Efficient In-Context Learning from Human Videos with Supervised Interaction Tokens</h2>
 
 <p align="center">
-  Wenzhen Li<sup>1,*</sup> · Haojian Huang<sup>2,*</sup> · Chenxu Zhang<sup>3</sup> · Xiaofang Wu<sup>4</sup> ·
-  Pingrui Zhang<sup>5</sup> · Yanrui Liu<sup>6</sup> · Li Zhang<sup>7,†</sup> · Dongfu Yin<sup>8,†</sup>
+  Wenzhen Li<sup>1,*</sup> · Haojian Huang<sup>2,3,*</sup> · Chenxu Zhang<sup>4</sup> · Xiaofang Wu<sup>5</sup> ·
+  Pingrui Zhang<sup>6</sup> · Yanrui Liu<sup>7</sup> · Li Zhang<sup>8,†</sup> · Dongfu Yin<sup>9,†</sup>
 </p>
 
 <p align="center">
-  <sup>1</sup>University of Macau · <sup>2</sup>The University of Hong Kong · <sup>3</sup>Imperial College London ·
-  <sup>4</sup>Hunan University · <sup>5</sup>Fudan University · <sup>6</sup>Southern University of Science and Technology ·
-  <sup>7</sup>The Hong Kong Polytechnic University · <sup>8</sup>Guangdong Laboratory of Artificial Intelligence and Digital Economy (SZ)
+  <sup>1</sup>University of Macau · <sup>2</sup>The University of Hong Kong · <sup>3</sup>The Hong Kong University of Science and Technology (Guangzhou) ·
+  <sup>4</sup>Imperial College London · <sup>5</sup>Hunan University · <sup>6</sup>Fudan University · <sup>7</sup>Southern University of Science and Technology ·
+  <sup>8</sup>The Hong Kong Polytechnic University · <sup>9</sup>Guangdong Laboratory of Artificial Intelligence and Digital Economy (SZ)
   <br>
   <sup>*</sup>Equal contribution · <sup>†</sup>Corresponding author · Project lead: Haojian Huang
 </p>
