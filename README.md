@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://primorlee.github.io/I-WAM/"><b>Project Page</b></a> ·
-  <b>arXiv</b> (coming soon) ·
+  <a href="https://arxiv.org/abs/2612.21000"><b>arXiv</b></a> ·
   <a href="https://huggingface.co/wenqqqq/I-WAM"><b>Weights</b></a> ·
   <a href="https://huggingface.co/datasets/wenqqqq/I-WAM"><b>Data</b></a>
 </p>
@@ -37,7 +37,7 @@ real-robot tasks.
 ## Release plan
 
 - [x] Project page
-- [ ] arXiv paper
+- [x] [arXiv paper](https://arxiv.org/abs/2612.21000)
 - [x] Model and training code, stages A to D (partial release, this repository)
 - [x] Offline progress aligner: code and trained weights ([`aligner/`](aligner/))
 - [ ] Evaluation code, data preparation and simulated-pair generation
@@ -185,7 +185,7 @@ These will be released later.
              with Supervised Interaction Tokens},
   author  = {Li, Wenzhen and Huang, Haojian and Zhang, Chenxu and Wu, Xiaofang
              and Zhang, Pingrui and Liu, Yanrui and Zhang, Li and Yin, Dongfu},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.21000},
   year    = {2026}
 }
 ```
